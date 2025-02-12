@@ -1,1 +1,23 @@
 
+ion-tabs {
+    --background: #ffffff;
+}
+
+ion-tab-bar {
+    --background: #007bff;
+    --color: #fff;
+    --color-selected: #ffcc00;
+}
+
+ion-tab-button {
+    --color: #fff;
+    --color-selected: #ffcc00;
+
+    ion-icon {
+        font-size: 1.5rem;
+    }
+
+    ion-label {
+        font-size: 1rem;
+    }
+}

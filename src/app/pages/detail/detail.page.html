@@ -1,0 +1,60 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+        Back
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Vaccination Details</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <app-status-cases></app-status-cases>
+
+  <ion-card *ngIf="detailData">
+    <ion-card-header>
+      <ion-card-title
+        >{{ detailData.report_date | date:'mediumDate' }}</ion-card-title
+      >
+    </ion-card-header>
+    <ion-card-content>
+      <p>
+        Daily Doses:
+        <strong
+          >{{ detailData.previous_day_total_doses_administered | number
+          }}</strong
+        >
+      </p>
+      <p>
+        Total Doses:
+        <strong>{{ detailData.total_doses_administered | number }}</strong>
+      </p>
+      <p>
+        Fully Vaccinated:
+        <strong
+          >{{ detailData.total_individuals_fully_vaccinated | number }}</strong
+        >
+      </p>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Send Message</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-input
+          label="Message"
+          [(ngModel)]="customMessage"
+          placeholder="Enter your message"
+        ></ion-input>
+      </ion-item>
+      <ion-button expand="block" (click)="sendCustomMessage()" margin-top
+        >Send Message</ion-button
+      >
+    </ion-card-content>
+  </ion-card>
+</ion-content>
