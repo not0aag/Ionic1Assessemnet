@@ -1,0 +1,27 @@
+# Specifies intentionally untracked files to ignore when using Git
+# http://git-scm.com/docs/gitignore
+
+*~
+*.sw[mnpcod]
+.tmp
+*.tmp
+*.tmp.*
+UserInterfaceState.xcuserstate
+$RECYCLE.BIN/
+
+*.log
+log.txt
+
+/.sourcemaps
+/.versions
+/coverage
+/www
+/platforms
+/plugins
+/node_modules
+
+.idea/
+.ionic/
+.vscode/
+.sass-cache/
+.versions/
