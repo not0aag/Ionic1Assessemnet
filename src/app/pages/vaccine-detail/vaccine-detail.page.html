@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/ontario"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Vaccination details</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main id="main" class="app-shell">
+    <ng-container *ngIf="vm$ | async as vm">
+      <app-state-panel
+        *ngIf="vm.state.status === 'loading' || vm.state.status === 'idle'"
+        kind="loading"
+      ></app-state-panel>
+      <app-state-panel
+        *ngIf="vm.state.status === 'error'"
+        kind="error"
+        title="Vaccination record unavailable"
+        [message]="vm.state.error || 'Please try again.'"
+        (retry)="retry()"
+      ></app-state-panel>
+      <app-state-panel
+        *ngIf="vm.state.status === 'ready' && !vm.record"
+        kind="empty"
+        title="Record not found"
+        message="No vaccination row exists for this date."
+      ></app-state-panel>
+
+      <section class="surface-card" *ngIf="vm.record">
+        <h1>{{ vm.asOf }}</h1>
+        <dl>
+          <div><dt>Daily doses</dt><dd>{{ formatNumber(vm.record.dailyDoses) }}</dd></div>
+          <div><dt>Total doses</dt><dd>{{ formatNumber(vm.record.totalDoses) }}</dd></div>
+          <div><dt>At least one dose</dt><dd>{{ formatNumber(vm.record.totalAtLeastOne) }}</dd></div>
+          <div><dt>Fully vaccinated</dt><dd>{{ formatNumber(vm.record.totalFullyVaccinated) }}</dd></div>
+          <div><dt>Third doses</dt><dd>{{ formatNumber(vm.record.totalThirdDoses) }}</dd></div>
+        </dl>
+      </section>
+
+      <app-note-editor
+        *ngIf="vm.record"
+        [notes]="vm.notes"
+        heading="Record notes"
+        (save)="saveNote(vm.date, $event)"
+        (remove)="removeNote($event)"
+      ></app-note-editor>
+    </ng-container>
+  </main>
+</ion-content>

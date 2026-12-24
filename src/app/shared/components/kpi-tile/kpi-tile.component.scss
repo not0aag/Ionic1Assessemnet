@@ -1,0 +1,67 @@
+.kpi {
+  background: var(--ion-card-background);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  padding: 14px;
+  min-height: 132px;
+  animation: rise 280ms ease-out;
+}
+
+.kpi__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  background: rgba(var(--ion-color-primary-rgb), 0.12);
+  color: var(--ion-color-primary);
+}
+
+.kpi[data-tone='danger'] .kpi__icon {
+  background: rgba(var(--ion-color-danger-rgb), 0.12);
+  color: var(--ion-color-danger);
+}
+
+.kpi[data-tone='warning'] .kpi__icon {
+  background: rgba(var(--ion-color-warning-rgb), 0.16);
+  color: var(--ion-color-warning);
+}
+
+.kpi[data-tone='success'] .kpi__icon {
+  background: rgba(var(--ion-color-success-rgb), 0.14);
+  color: var(--ion-color-success);
+}
+
+.kpi__label,
+.kpi__delta {
+  margin: 0;
+  color: var(--ion-color-medium);
+  font-size: 0.82rem;
+}
+
+.kpi__value {
+  margin: 4px 0 8px;
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.kpi__delta[data-dir='up'] {
+  color: var(--ion-color-danger);
+}
+
+.kpi__delta[data-dir='down'] {
+  color: var(--ion-color-success);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

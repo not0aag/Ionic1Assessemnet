@@ -1,0 +1,87 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/provinces"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ (vm$ | async)?.latest?.prname || 'Province' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main id="main" class="app-shell">
+    <ng-container *ngIf="vm$ | async as vm">
+      <app-state-panel
+        *ngIf="vm.state.status === 'loading' || vm.state.status === 'idle'"
+        kind="loading"
+      ></app-state-panel>
+      <app-state-panel
+        *ngIf="vm.state.status === 'error'"
+        kind="error"
+        title="Province detail unavailable"
+        [message]="vm.state.error || 'Please try again.'"
+        (retry)="retry()"
+      ></app-state-panel>
+      <app-state-panel
+        *ngIf="vm.state.status === 'ready' && !vm.latest"
+        kind="empty"
+        title="Province not found"
+        message="That region is not in the Canada dataset."
+      ></app-state-panel>
+
+      <ng-container *ngIf="vm.latest">
+        <section class="page-hero">
+          <p>{{ vm.latest.prnameFR }}</p>
+          <h1>{{ vm.latest.prname }}</h1>
+          <p>As of {{ vm.asOf }}</p>
+        </section>
+
+        <div class="kpi-grid">
+          <app-kpi-tile
+            label="Total cases"
+            [value]="vm.latest.totalCases"
+            [delta]="delta(vm.latest.totalCases, vm.previousCases.value)"
+          ></app-kpi-tile>
+          <app-kpi-tile
+            label="Total deaths"
+            [value]="vm.latest.totalDeaths"
+            [delta]="delta(vm.latest.totalDeaths, vm.previous?.totalDeaths ?? null)"
+            tone="danger"
+            icon="heart-dislike-outline"
+          ></app-kpi-tile>
+          <app-kpi-tile
+            label="7-day case rate"
+            [value]="vm.latest.caseRateLast7"
+            [digits]="2"
+            icon="analytics-outline"
+          ></app-kpi-tile>
+          <app-kpi-tile
+            label="Canada cases"
+            [value]="vm.nationalLatest.value"
+            hint="national comparison"
+            icon="globe-outline"
+          ></app-kpi-tile>
+        </div>
+
+        <div class="range-row">
+          <app-time-range [value]="range" (valueChange)="onRange($event)"></app-time-range>
+        </div>
+
+        <app-chart-card
+          title="Province trend"
+          summary="Weekly 7-day averages compared across the selected range."
+          [labels]="vm.labels"
+          [datasets]="vm.datasets"
+          [columns]="['Avg cases', 'Avg deaths']"
+          [rows]="vm.rows"
+        ></app-chart-card>
+
+        <app-note-editor
+          [notes]="vm.notes"
+          heading="Province notes"
+          (save)="saveNote(vm.pruid, vm.latest.prname, $event)"
+          (remove)="removeNote($event)"
+        ></app-note-editor>
+      </ng-container>
+    </ng-container>
+  </main>
+</ion-content>

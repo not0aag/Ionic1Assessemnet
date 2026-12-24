@@ -1,38 +1,56 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
-import { DataService } from '../../services/data.service';
-import { StatusData } from '../../interface/covid-data.interface';
-import { VaccineRecord } from '../../interface/vaccine-data.interface';
+import { map } from 'rxjs';
+import { DataService } from '../../core/services/data.service';
+import { latestOntarioSnapshot } from '../../core/mappers/ontario.mapper';
+import { resolveOntarioDeaths } from '../../core/utils/metrics';
+import { formatDisplayDate } from '../../core/utils/dates';
+import { KpiTileComponent } from '../../shared/components/kpi-tile/kpi-tile.component';
+import { StatePanelComponent } from '../../shared/components/state-panel/state-panel.component';
 
 @Component({
   selector: 'app-status-cases',
+  standalone: true,
+  imports: [CommonModule, IonicModule, KpiTileComponent, StatePanelComponent],
   templateUrl: './status-cases.component.html',
   styleUrls: ['./status-cases.component.scss'],
-  standalone: true,
-  imports: [CommonModule, IonicModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StatusCasesComponent implements OnInit {
-  statusData: StatusData | null = null;
-  latestDate: string = '';
+export class StatusCasesComponent {
+  readonly vm$ = this.data.ontarioState$.pipe(
+    map((state) => {
+      const latest = latestOntarioSnapshot(state.data);
+      const previous =
+        state.data.length > 1 ? state.data[state.data.length - 2] ?? null : null;
+      const deaths = latest
+        ? resolveOntarioDeaths(latest.deaths, latest.deathsNewMethodology)
+        : null;
+      const previousDeaths = previous
+        ? resolveOntarioDeaths(previous.deaths, previous.deathsNewMethodology)
+        : null;
 
-  constructor(private dataService: DataService) {}
+      return {
+        state,
+        latest,
+        previous,
+        deaths,
+        previousDeaths,
+        asOf: formatDisplayDate(latest?.date),
+      };
+    })
+  );
 
-  ngOnInit(): void {
-    this.dataService.asObserver_vaccine.subscribe({
-      next: (data: VaccineRecord[]) => {
-        if (data?.length) {
-          const latestData = data[data.length - 1];
-          this.statusData = {
-            total_doses: latestData.total_doses_administered || 0,
-            total_vaccinated:
-              latestData.total_individuals_fully_vaccinated || 0,
-            daily_doses: latestData.previous_day_total_doses_administered || 0,
-          };
-          this.latestDate = latestData.report_date;
-        }
-      },
-      error: (error) => console.error('Error loading vaccine data:', error),
-    });
+  constructor(private readonly data: DataService) {}
+
+  retry(): void {
+    this.data.retryOntario();
+  }
+
+  delta(current: number | null, previous: number | null): number | null {
+    if (current === null || previous === null) {
+      return null;
+    }
+    return current - previous;
   }
 }

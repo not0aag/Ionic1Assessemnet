@@ -1,0 +1,53 @@
+<section aria-labelledby="vax-heading">
+  <header>
+    <h2 id="vax-heading">Ontario vaccination summary</h2>
+    <p class="muted" *ngIf="(vm$ | async)?.latest">
+      As of {{ (vm$ | async)?.asOf }}
+    </p>
+  </header>
+
+  <ng-container *ngIf="vm$ | async as vm">
+    <app-state-panel
+      *ngIf="vm.state.status === 'loading' || vm.state.status === 'idle'"
+      kind="loading"
+    ></app-state-panel>
+    <app-state-panel
+      *ngIf="vm.state.status === 'error'"
+      kind="error"
+      title="Vaccination data unavailable"
+      [message]="vm.state.error || 'Please try again.'"
+      (retry)="retry()"
+    ></app-state-panel>
+
+    <div class="kpi-grid" *ngIf="vm.state.status === 'ready' && vm.latest">
+      <app-kpi-tile
+        label="Total doses"
+        [value]="vm.latest.totalDoses"
+        [delta]="delta(vm.latest.totalDoses, vm.previous?.totalDoses ?? null)"
+        icon="eyedrop-outline"
+        tone="success"
+      ></app-kpi-tile>
+      <app-kpi-tile
+        label="At least one dose"
+        [value]="vm.latest.totalAtLeastOne"
+        [delta]="delta(vm.latest.totalAtLeastOne, vm.previous?.totalAtLeastOne ?? null)"
+        icon="person-outline"
+        tone="success"
+      ></app-kpi-tile>
+      <app-kpi-tile
+        label="Fully vaccinated"
+        [value]="vm.latest.totalFullyVaccinated"
+        [delta]="delta(vm.latest.totalFullyVaccinated, vm.previous?.totalFullyVaccinated ?? null)"
+        icon="shield-checkmark-outline"
+        tone="success"
+      ></app-kpi-tile>
+      <app-kpi-tile
+        label="Third doses"
+        [value]="vm.latest.totalThirdDoses"
+        [delta]="delta(vm.latest.totalThirdDoses, vm.previous?.totalThirdDoses ?? null)"
+        icon="add-circle-outline"
+        tone="primary"
+      ></app-kpi-tile>
+    </div>
+  </ng-container>
+</section>

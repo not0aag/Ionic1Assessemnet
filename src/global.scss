@@ -1,37 +1,118 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
-
-/* Core CSS required for Ionic components to work properly */
 @import "@ionic/angular/css/core.css";
-
-/* Basic CSS for apps built with Ionic */
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
-
-/* Optional CSS utils that can be commented out */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
+@import "@ionic/angular/css/palettes/dark.class.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+html,
+body {
+  background: var(--ion-background-color);
+  color: var(--ion-text-color);
+}
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import "@ionic/angular/css/palettes/dark.system.css";
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -40px;
+  z-index: 1000;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.app-shell {
+  width: min(100%, var(--app-max-width));
+  margin: 0 auto;
+  padding: var(--app-space-4);
+  padding-bottom: calc(var(--app-space-6) + env(safe-area-inset-bottom));
+}
+
+.page-hero {
+  background: var(--app-hero);
+  color: #fff;
+  border-radius: var(--app-radius);
+  padding: var(--app-space-5);
+  box-shadow: var(--app-shadow);
+  margin-bottom: var(--app-space-4);
+}
+
+.page-hero h1,
+.page-hero p {
+  margin: 0;
+  color: #fff;
+}
+
+.page-hero p {
+  opacity: 0.9;
+  margin-top: var(--app-space-2);
+}
+
+.section-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: var(--app-space-5) 0 var(--app-space-3);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--app-space-3);
+}
+
+.surface-card {
+  background: var(--ion-card-background);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  padding: var(--app-space-4);
+}
+
+.muted {
+  color: var(--ion-color-medium);
+}
+
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+ion-card {
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  margin: 0 0 var(--app-space-4);
+}
+
+ion-toolbar {
+  --background: var(--ion-toolbar-background);
+}
+
+@media (min-width: 768px) {
+  .kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .app-shell {
+    padding: var(--app-space-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

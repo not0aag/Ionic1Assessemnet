@@ -1,0 +1,44 @@
+<section class="chart-card">
+  <header class="chart-card__header">
+    <div>
+      <h2>{{ title }}</h2>
+      <p class="muted">{{ summary }}</p>
+    </div>
+    <ion-button
+      fill="clear"
+      class="touch-target"
+      (click)="showTable = !showTable"
+      [attr.aria-pressed]="showTable"
+      [attr.aria-label]="showTable ? 'Show chart' : 'Show data table'"
+    >
+      {{ showTable ? 'Chart' : 'Table' }}
+    </ion-button>
+  </header>
+
+  <div class="chart-card__canvas" *ngIf="!showTable">
+    <canvas
+      baseChart
+      [type]="type"
+      [data]="data"
+      [options]="options"
+      [attr.aria-label]="title"
+    ></canvas>
+  </div>
+
+  <div class="chart-card__table" *ngIf="showTable">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th *ngFor="let column of columns">{{ column }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows">
+          <td>{{ row.label }}</td>
+          <td *ngFor="let value of row.values">{{ value ?? '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

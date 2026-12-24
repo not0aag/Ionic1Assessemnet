@@ -1,23 +1,10 @@
-
-ion-tabs {
-    --background: #ffffff;
-}
-
 ion-tab-bar {
-    --background: #007bff;
-    --color: #fff;
-    --color-selected: #ffcc00;
+  --background: var(--ion-tab-bar-background);
+  --color: var(--ion-color-medium);
+  --color-selected: var(--ion-color-primary);
+  border-top: 1px solid var(--app-chart-grid);
 }
 
 ion-tab-button {
-    --color: #fff;
-    --color-selected: #ffcc00;
-
-    ion-icon {
-        font-size: 1.5rem;
-    }
-
-    ion-label {
-        font-size: 1rem;
-    }
+  min-height: 56px;
 }

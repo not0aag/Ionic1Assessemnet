@@ -1,0 +1,36 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/settings"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Notes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main id="main" class="app-shell">
+    <ng-container *ngIf="notes$ | async as notes">
+      <p class="muted" *ngIf="notes.length === 0">
+        No saved notes yet. Add one from a province or vaccination record.
+      </p>
+      <ion-list *ngIf="notes.length">
+        <ion-item *ngFor="let note of notes; trackBy: trackNote">
+          <ion-label>
+            <h2>{{ note.title }}</h2>
+            <p>{{ note.body }}</p>
+            <p class="muted">{{ note.targetType }} · {{ note.targetId }}</p>
+          </ion-label>
+          <ion-button fill="clear" [routerLink]="linkFor(note)">Open</ion-button>
+          <ion-button
+            fill="clear"
+            color="danger"
+            (click)="remove(note.id)"
+            [attr.aria-label]="'Delete note ' + note.title"
+          >
+            Delete
+          </ion-button>
+        </ion-item>
+      </ion-list>
+    </ng-container>
+  </main>
+</ion-content>

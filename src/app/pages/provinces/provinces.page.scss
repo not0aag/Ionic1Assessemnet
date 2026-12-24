@@ -1,0 +1,44 @@
+.toolbar-row {
+  margin-bottom: 16px;
+}
+
+.province-list {
+  display: grid;
+  gap: 12px;
+}
+
+.province-list.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.province-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: var(--ion-card-background);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  padding: 14px;
+}
+
+.province-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.province-card h2,
+.province-card p {
+  margin: 0;
+}
+
+.province-card p {
+  color: var(--ion-color-medium);
+  margin-top: 4px;
+}
+
+@media (min-width: 900px) {
+  .province-list.grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
