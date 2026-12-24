@@ -1,0 +1,61 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Overview</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main id="main" class="app-shell">
+    <section class="page-hero">
+      <p>Canada COVID Insight</p>
+      <h1>National surveillance at a glance</h1>
+      <p>Weekly Public Health Agency of Canada figures, with Ontario case and vaccine detail.</p>
+    </section>
+
+    <app-key-updates></app-key-updates>
+
+    <ng-container *ngIf="vm$ | async as vm">
+      <div class="spark-grid" *ngIf="vm.state.status === 'ready'">
+        <article class="surface-card">
+          <h2>Cases, last 12 weeks</h2>
+          <app-sparkline
+            [values]="vm.sparkCases"
+            label="Canada 7-day average cases over the last 12 weeks"
+          ></app-sparkline>
+        </article>
+        <article class="surface-card">
+          <h2>Deaths, last 12 weeks</h2>
+          <app-sparkline
+            [values]="vm.sparkDeaths"
+            label="Canada 7-day average deaths over the last 12 weeks"
+            stroke="var(--ion-color-danger)"
+          ></app-sparkline>
+        </article>
+      </div>
+
+      <div class="range-row" *ngIf="vm.state.status === 'ready'">
+        <app-time-range [value]="range" (valueChange)="onRange($event)"></app-time-range>
+      </div>
+
+      <p class="muted" *ngIf="vm.casesMissing">
+        Case averages are not reported in this date range. The extract last reports Canada cases on May 25, 2024.
+      </p>
+      <app-chart-card
+        *ngIf="vm.state.status === 'ready'"
+        title="Canada weekly trend"
+        summary="Seven-day average cases on the left axis and deaths on the right axis."
+        [labels]="vm.labels"
+        [datasets]="vm.datasets"
+        [columns]="['Avg cases', 'Avg deaths']"
+        [rows]="vm.rows"
+      ></app-chart-card>
+    </ng-container>
+
+    <h2 class="section-title">Explore</h2>
+    <div class="quick-links">
+      <ion-button expand="block" routerLink="/tabs/provinces">Province breakdown</ion-button>
+      <ion-button expand="block" fill="outline" routerLink="/tabs/ontario">Ontario detail</ion-button>
+      <ion-button expand="block" fill="outline" routerLink="/notes">Saved notes</ion-button>
+    </div>
+  </main>
+</ion-content>

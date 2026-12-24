@@ -1,48 +1,59 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { DataService } from '../../services/data.service';
-import { Subscription } from 'rxjs';
-import { VaccineRecord } from '../../interface/vaccine-data.interface';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { StatusCasesComponent } from './status-cases.component';
 
-interface StatusData {
-  total_doses: number;
-  total_vaccinated: number;
-  daily_doses: number;
-}
+describe('StatusCasesComponent', () => {
+  let fixture: ComponentFixture<StatusCasesComponent>;
+  let http: HttpTestingController;
 
-@Component({
-  selector: 'app-status-cases',
-  templateUrl: './status-cases.component.html',
-  styleUrls: ['./status-cases.component.scss'],
-})
-export class StatusCasesComponent implements OnInit, OnDestroy {
-  statusData: StatusData | null = null;
-  latestDate: string = '';
-  private subscription: Subscription | null = null;
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [StatusCasesComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
 
-  constructor(private dataService: DataService) {}
+    fixture = TestBed.createComponent(StatusCasesComponent);
+    http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+  });
 
-  ngOnInit(): void {
-    this.subscription = this.dataService.asObserver_vaccine.subscribe({
-      next: (data: VaccineRecord[]) => {
-        if (data && data.length > 0) {
-          const latestData = data[data.length - 1];
-          this.statusData = {
-            total_doses: latestData.total_doses_administered,
-            total_vaccinated: latestData.total_individuals_fully_vaccinated,
-            daily_doses: latestData.previous_day_total_doses_administered,
-          };
-          this.latestDate = latestData.report_date;
-        }
-      },
-      error: (err) => {
-        console.error('Error loading vaccine data:', err);
-      },
+  afterEach(() => {
+    http.verify();
+  });
+
+  it('shows Ontario case labels rather than vaccine labels', () => {
+    const req = http.expectOne('assets/data/ontario-cases.json');
+    req.flush({
+      fields: [
+        { id: '_id', type: 'int' },
+        { id: 'Reported Date', type: 'timestamp' },
+        { id: 'Confirmed Positive', type: 'numeric' },
+        { id: 'Resolved', type: 'numeric' },
+        { id: 'Deaths', type: 'numeric' },
+        { id: 'Deaths_New_Methodology', type: 'numeric' },
+        { id: 'Total Cases', type: 'numeric' },
+        { id: 'Number of patients hospitalized with COVID-19', type: 'numeric' },
+        { id: 'Number of patients in ICU due to COVID-19', type: 'numeric' },
+        {
+          id: 'Number of patients in ICU on a ventilator due to COVID-19',
+          type: 'numeric',
+        },
+      ],
+      records: [
+        [1, '2023-04-04T00:00:00', 10, 80, null, 5, 100, 8, 2, 1],
+      ],
     });
-  }
+    fixture.detectChanges();
 
-  ngOnDestroy(): void {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
-  }
-}
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Ontario status of cases');
+    expect(text).toContain('Total cases');
+    expect(text).toContain('Resolved');
+    expect(text).toContain('Deaths');
+    expect(text).not.toContain('Total doses');
+  });
+});

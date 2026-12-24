@@ -1,0 +1,139 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Ontario</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="segment" (ionChange)="onSegment($event)">
+      <ion-segment-button value="cases"><ion-label>Cases</ion-label></ion-segment-button>
+      <ion-segment-button value="hospital"><ion-label>Hospital</ion-label></ion-segment-button>
+      <ion-segment-button value="vaccines"><ion-label>Vaccines</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main id="main" class="app-shell">
+    <app-time-range [value]="range" (valueChange)="onRange($event)"></app-time-range>
+
+    <ng-container *ngIf="vm$ | async as vm">
+      <ng-container *ngIf="vm.segment === 'cases'">
+        <app-status-cases></app-status-cases>
+        <app-state-panel
+          *ngIf="vm.ontario.status === 'error'"
+          kind="error"
+          title="Ontario cases unavailable"
+          [message]="vm.ontario.error || 'Please try again.'"
+          (retry)="retryOntario()"
+        ></app-state-panel>
+        <app-chart-card
+          *ngIf="vm.ontario.status === 'ready'"
+          title="Ontario cumulative outcomes"
+          summary="Cases and resolved on the left axis; deaths on the right axis."
+          [labels]="vm.caseChart.labels"
+          [datasets]="vm.caseChart.datasets"
+          [columns]="['Total cases', 'Resolved', 'Deaths']"
+          [rows]="vm.caseChart.rows"
+        ></app-chart-card>
+        <app-chart-card
+          *ngIf="vm.ontario.status === 'ready'"
+          title="Ontario daily confirmed positives"
+          summary="Newly reported confirmed positive cases."
+          [labels]="vm.dailyChartCases.labels"
+          [datasets]="vm.dailyChartCases.datasets"
+          [columns]="['Positive']"
+          [rows]="vm.dailyChartCases.rows"
+        ></app-chart-card>
+        <app-chart-card
+          *ngIf="vm.ontario.status === 'ready'"
+          title="Ontario daily deaths and positivity"
+          summary="Newly reported deaths on the left axis and percent positivity on the right."
+          [labels]="vm.dailyOutcomeChart.labels"
+          [datasets]="vm.dailyOutcomeChart.datasets"
+          [columns]="['New deaths', '% positive']"
+          [rows]="vm.dailyOutcomeChart.rows"
+        ></app-chart-card>
+      </ng-container>
+
+      <ng-container *ngIf="vm.segment === 'hospital'">
+        <app-chart-card
+          *ngIf="vm.ontario.status === 'ready'"
+          title="Hospital burden"
+          summary="Hospitalized patients, ICU occupancy, and ventilators."
+          [labels]="vm.hospitalChart.labels"
+          [datasets]="vm.hospitalChart.datasets"
+          [columns]="['Hospitalized', 'ICU', 'Ventilators']"
+          [rows]="vm.hospitalChart.rows"
+        ></app-chart-card>
+        <app-state-panel
+          *ngIf="vm.ontario.status === 'loading'"
+          kind="loading"
+        ></app-state-panel>
+      </ng-container>
+
+      <ng-container *ngIf="vm.segment === 'vaccines'">
+        <app-vaccination-summary></app-vaccination-summary>
+        <app-chart-card
+          *ngIf="vm.vaccine.status === 'ready'"
+          title="Cumulative doses"
+          summary="Total doses administered over the selected range."
+          type="line"
+          [labels]="vm.vaxChart.labels"
+          [datasets]="vm.vaxChart.datasets"
+          [columns]="['Total doses']"
+          [rows]="vm.vaxChart.rows"
+        ></app-chart-card>
+        <app-chart-card
+          *ngIf="vm.vaccine.status === 'ready'"
+          title="Daily doses"
+          summary="Doses administered on the previous day."
+          type="bar"
+          [labels]="vm.dailyChart.labels"
+          [datasets]="vm.dailyChart.datasets"
+          [columns]="['Daily doses']"
+          [rows]="vm.dailyChart.rows"
+        ></app-chart-card>
+
+        <section class="filters surface-card">
+          <h2>Vaccination records</h2>
+          <ion-searchbar
+            [(ngModel)]="query"
+            (ngModelChange)="onFilters()"
+            placeholder="Search by month or year"
+            aria-label="Search vaccination records by month"
+          ></ion-searchbar>
+          <div class="date-row">
+            <ion-item>
+              <ion-input
+                type="date"
+                label="From"
+                labelPlacement="stacked"
+                [(ngModel)]="startDate"
+                (ngModelChange)="onFilters()"
+              ></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input
+                type="date"
+                label="To"
+                labelPlacement="stacked"
+                [(ngModel)]="endDate"
+                (ngModelChange)="onFilters()"
+              ></ion-input>
+            </ion-item>
+          </div>
+        </section>
+
+        <cdk-virtual-scroll-viewport itemSize="72" class="record-viewport">
+          <a
+            class="record"
+            *cdkVirtualFor="let record of vm.filteredVaccines; trackBy: trackVaccine"
+            [routerLink]="['/vaccine', record.date]"
+          >
+            <strong>{{ record.date }}</strong>
+            <span>Daily doses {{ formatNumber(record.dailyDoses) }}</span>
+          </a>
+        </cdk-virtual-scroll-viewport>
+      </ng-container>
+    </ng-container>
+  </main>
+</ion-content>

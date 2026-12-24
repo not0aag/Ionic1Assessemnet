@@ -1,53 +1,55 @@
-<ion-card>
-  <ion-card-header>
-    <ion-card-title>COVID-19 KEY UPDATES - CANADA</ion-card-title>
-    <ion-card-subtitle *ngIf="lastUpdated">
-      Last Updated: {{ lastUpdated | date : "mediumDate" }}
-    </ion-card-subtitle>
-  </ion-card-header>
+<section aria-labelledby="canada-updates-heading">
+  <header>
+    <h2 id="canada-updates-heading">Canada key updates</h2>
+    <p class="muted" *ngIf="(vm$ | async)?.latest">
+      Deaths as of {{ (vm$ | async)?.asOf }} · Cases last reported
+      {{ (vm$ | async)?.casesAsOf }}
+    </p>
+  </header>
 
-  <ion-card-content>
-    <div *ngIf="canadaData">
-      <div class="stats-grid">
-        <div class="stat-item">
-          <span class="stat-label">Total Cases</span>
-          <span class="stat-value">{{ canadaData.totalcases }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">Deaths Last 7 Days</span>
-          <span class="stat-value">{{ canadaData.numdeaths_last7 }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">Average Deaths (7 Days)</span>
-          <span class="stat-value">{{ canadaData.avgdeaths_last7 }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">Total Deaths</span>
-          <span class="stat-value">{{ canadaData.numdeaths }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">Death Rate</span>
-          <span class="stat-value">{{ canadaData.ratedeaths }}%</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">Cases Rate (7 Days)</span>
-          <span class="stat-value">{{
-            canadaData.ratecases_last7 || "Not Available"
-          }}</span>
-        </div>
-      </div>
-      <div class="source-info">
-        <p>
-          Source:
-          https://health-infobase.canada.ca/covid-19/epidemiological-summary-covid-19-cases.html
-        </p>
-        <p>Last Updated: {{ lastUpdated | date : "MMM d, yyyy, h:mm:ss a" }}</p>
-      </div>
+  <ng-container *ngIf="vm$ | async as vm">
+    <app-state-panel
+      *ngIf="vm.state.status === 'loading' || vm.state.status === 'idle'"
+      kind="loading"
+    ></app-state-panel>
+    <app-state-panel
+      *ngIf="vm.state.status === 'error'"
+      kind="error"
+      title="Canada data unavailable"
+      [message]="vm.state.error || 'Please try again.'"
+      (retry)="retry()"
+    ></app-state-panel>
+
+    <div class="kpi-grid" *ngIf="vm.state.status === 'ready' && vm.latest">
+      <app-kpi-tile
+        label="Total cases"
+        [value]="vm.cases.value"
+        [delta]="delta(vm.cases.value, vm.previousCases.value)"
+        icon="people-outline"
+        [hint]="vm.casesAsOf"
+      ></app-kpi-tile>
+      <app-kpi-tile
+        label="Total deaths"
+        [value]="vm.latest.totalDeaths"
+        [delta]="delta(vm.latest.totalDeaths, vm.previous?.totalDeaths ?? null)"
+        icon="heart-dislike-outline"
+        tone="danger"
+      ></app-kpi-tile>
+      <app-kpi-tile
+        label="7-day avg cases"
+        [value]="vm.avgCases.value"
+        [digits]="1"
+        [delta]="delta(vm.avgCases.value, vm.previousAvgCases.value)"
+        icon="analytics-outline"
+      ></app-kpi-tile>
+      <app-kpi-tile
+        label="7-day avg deaths"
+        [value]="vm.latest.avgDeathsLast7"
+        [digits]="1"
+        [delta]="delta(vm.latest.avgDeathsLast7, vm.previous?.avgDeathsLast7 ?? null)"
+        icon="trending-down-outline"
+        tone="danger"
+      ></app-kpi-tile>
     </div>
-    <div *ngIf="!canadaData">
-      <ion-text color="medium">
-        <p>Loading COVID-19 data...</p>
-      </ion-text>
-    </div>
-  </ion-card-content>
-</ion-card>
+  </ng-container>
+</section>

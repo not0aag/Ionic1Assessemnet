@@ -1,0 +1,26 @@
+.spark-grid,
+.quick-links {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.spark-grid h2 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
+.range-row {
+  margin: 8px 0 16px;
+}
+
+@media (min-width: 768px) {
+  .spark-grid,
+  .quick-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .spark-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

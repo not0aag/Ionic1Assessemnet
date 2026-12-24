@@ -1,0 +1,22 @@
+.panel {
+  background: var(--ion-card-background);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  padding: 20px;
+}
+
+.skel {
+  height: 16px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+}
+
+.skel--lg {
+  height: 28px;
+  width: 60%;
+}
+
+h2,
+p {
+  margin: 0 0 8px;
+}

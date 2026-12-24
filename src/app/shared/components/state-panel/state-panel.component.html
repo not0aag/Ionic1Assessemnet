@@ -1,0 +1,15 @@
+<div class="panel" [attr.data-kind]="kind" role="status">
+  <ng-container *ngIf="kind === 'loading'; else messageTpl">
+    <ion-skeleton-text animated class="skel skel--lg"></ion-skeleton-text>
+    <ion-skeleton-text animated class="skel"></ion-skeleton-text>
+    <ion-skeleton-text animated class="skel"></ion-skeleton-text>
+    <p class="muted">Loading the latest figures…</p>
+  </ng-container>
+  <ng-template #messageTpl>
+    <h2>{{ title }}</h2>
+    <p>{{ message }}</p>
+    <ion-button *ngIf="kind === 'error'" (click)="retry.emit()" class="touch-target">
+      Try again
+    </ion-button>
+  </ng-template>
+</div>

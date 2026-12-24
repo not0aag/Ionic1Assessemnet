@@ -1,0 +1,13 @@
+<article class="kpi" [attr.data-tone]="tone">
+  <div class="kpi__icon" aria-hidden="true">
+    <ion-icon [name]="icon"></ion-icon>
+  </div>
+  <p class="kpi__label">{{ label }}</p>
+  <p class="kpi__value">{{ shownValue }}</p>
+  <p class="kpi__delta" [attr.data-dir]="deltaDirection">
+    <span *ngIf="deltaDirection === 'up'">▲</span>
+    <span *ngIf="deltaDirection === 'down'">▼</span>
+    {{ deltaLabel }}
+    <span class="muted" *ngIf="hint"> · {{ hint }}</span>
+  </p>
+</article>

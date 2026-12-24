@@ -8,25 +8,45 @@ const routes: Routes = [
     component: TabsPage,
     children: [
       {
+        path: 'overview',
+        loadComponent: () =>
+          import('../pages/overview/overview.page').then((m) => m.OverviewPage),
+      },
+      {
+        path: 'provinces',
+        loadComponent: () =>
+          import('../pages/provinces/provinces.page').then((m) => m.ProvincesPage),
+      },
+      {
+        path: 'ontario',
+        loadComponent: () =>
+          import('../pages/ontario/ontario.page').then((m) => m.OntarioPage),
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('../pages/settings/settings.page').then((m) => m.SettingsPage),
+      },
+      {
         path: 'tab1',
-        loadChildren: () =>
-          import('../tab1/tab1.module').then((m) => m.Tab1PageModule),
+        redirectTo: 'overview',
+        pathMatch: 'full',
       },
       {
         path: 'tab2',
-        loadChildren: () =>
-          import('../tab2/tab2.module').then((m) => m.Tab2PageModule),
+        redirectTo: 'ontario',
+        pathMatch: 'full',
       },
       {
         path: '',
-        redirectTo: '/tabs/tab1',
+        redirectTo: 'overview',
         pathMatch: 'full',
       },
     ],
   },
   {
     path: '',
-    redirectTo: '/tabs/tab1',
+    redirectTo: '/tabs/overview',
     pathMatch: 'full',
   },
 ];

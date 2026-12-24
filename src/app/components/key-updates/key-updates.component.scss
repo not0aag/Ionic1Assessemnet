@@ -1,51 +1,8 @@
-ion-card-header {
-    background: #4b8af4;
-    padding: 10px;
+header {
+  margin-bottom: 12px;
 }
 
-ion-card-title {
-    color: white;
-    font-size: 14px;
-    text-transform: uppercase;
-}
-
-ion-card-subtitle {
-    color: white;
-    font-size: 12px;
-    margin-top: 5px;
-}
-
-ion-card-content {
-    padding: 20px;
-}
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    margin-bottom: 20px;
-}
-
-.stat-item {
-    display: flex;
-    flex-direction: column;
-
-    .stat-label {
-        font-size: 14px;
-        color: #666;
-        margin-bottom: 5px;
-    }
-
-    .stat-value {
-        font-size: 16px;
-        font-weight: bold;
-    }
-}
-
-.source-info {
-    font-size: 12px;
-    color: #666;
-    margin-top: 20px;
-    padding-top: 10px;
-    border-top: 1px solid #eee;
+h2,
+p {
+  margin: 0;
 }

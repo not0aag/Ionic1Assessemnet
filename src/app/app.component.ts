@@ -1,4 +1,7 @@
 import { Component } from '@angular/core';
+import { NotesService } from './core/services/notes.service';
+import { PreferencesService } from './core/services/preferences.service';
+import { ThemeService } from './core/services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -7,5 +10,13 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class AppComponent {
-  constructor() {}
+  constructor(
+    preferences: PreferencesService,
+    theme: ThemeService,
+    notes: NotesService
+  ) {
+    void preferences.init();
+    void theme.init();
+    void notes.init();
+  }
 }

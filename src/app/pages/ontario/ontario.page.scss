@@ -1,0 +1,46 @@
+app-time-range {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.filters {
+  margin: 16px 0;
+}
+
+.filters h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.date-row {
+  display: grid;
+  gap: 8px;
+}
+
+.record-viewport {
+  height: 420px;
+  background: var(--ion-card-background);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+}
+
+.record {
+  height: 72px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 16px;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid var(--app-chart-grid);
+}
+
+.record span {
+  color: var(--ion-color-medium);
+}
+
+@media (min-width: 768px) {
+  .date-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}

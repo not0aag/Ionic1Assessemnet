@@ -1,0 +1,71 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Insights</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main id="main" class="app-shell">
+    <section class="page-hero">
+      <p>Preferences</p>
+      <h1>Theme, sources, and notes</h1>
+      <p>Choices stay on this device and apply the next time you open the app.</p>
+    </section>
+
+    <section class="surface-card">
+      <h2>Appearance</h2>
+      <ion-segment [value]="(theme$ | async) || 'system'" (ionChange)="onTheme($event)">
+        <ion-segment-button value="system"><ion-label>System</ion-label></ion-segment-button>
+        <ion-segment-button value="light"><ion-label>Light</ion-label></ion-segment-button>
+        <ion-segment-button value="dark"><ion-label>Dark</ion-label></ion-segment-button>
+      </ion-segment>
+    </section>
+
+    <section class="surface-card" *ngIf="prefs$ | async as prefs">
+      <h2>Favourites</h2>
+      <p class="muted" *ngIf="prefs.favourites.length === 0">
+        Star a province to pin it to the top of the list.
+      </p>
+      <p *ngIf="prefs.favourites.length">
+        {{ prefs.favourites.length }} pinned province{{ prefs.favourites.length === 1 ? '' : 's' }}.
+      </p>
+      <ion-button routerLink="/tabs/provinces" fill="outline">Manage provinces</ion-button>
+    </section>
+
+    <section class="surface-card">
+      <h2>Notes</h2>
+      <p class="muted">Keep local notes on provinces and vaccination records.</p>
+      <ion-button routerLink="/notes">Open notes</ion-button>
+    </section>
+
+    <section class="surface-card">
+      <h2>Data sources</h2>
+      <ul>
+        <li>
+          Public Health Agency of Canada weekly epidemiology:
+          <a href="https://health-infobase.canada.ca/covid-19/" target="_blank" rel="noopener noreferrer">
+            health-infobase.canada.ca
+          </a>
+        </li>
+        <li>
+          Ontario case and hospital data: Ontario Data Catalogue / covid-19.ontario.ca
+        </li>
+        <li>
+          Ontario vaccination data: Ontario Ministry of Health daily vaccine reports
+        </li>
+      </ul>
+      <p class="muted">
+        Figures are historical extracts bundled with the app. Case reporting for Canada
+        ends earlier than death reporting, so some tiles show the last reported case date.
+      </p>
+    </section>
+
+    <section class="surface-card">
+      <h2>About</h2>
+      <p>
+        Canada COVID Insight is a mobile dashboard for exploring national, provincial,
+        and Ontario COVID-19 surveillance extracts.
+      </p>
+    </section>
+  </main>
+</ion-content>

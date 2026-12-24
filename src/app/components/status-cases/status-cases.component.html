@@ -1,37 +1,74 @@
-<ion-card>
-  <ion-card-header>
-    <ion-card-title>ONTARIO STATUS OF CASES</ion-card-title>
-    @if (latestDate) {
-    <ion-card-subtitle>
-      Last Updated: {{ latestDate | date : "MMM d, yyyy, h:mm:ss a" }}
-    </ion-card-subtitle>
-    }
-  </ion-card-header>
+<section class="status" aria-labelledby="ontario-status-heading">
+  <header>
+    <h2 id="ontario-status-heading">Ontario status of cases</h2>
+    <p class="muted" *ngIf="(vm$ | async)?.latest">
+      As of {{ (vm$ | async)?.asOf }}
+    </p>
+  </header>
 
-  <ion-card-content>
-    @if (statusData) {
-    <div class="status-grid">
-      <div class="status-item">
-        <div class="value">{{ statusData.total_doses | number }}</div>
-        <div class="label">Total cases</div>
-      </div>
-      <div class="status-item">
-        <div class="value">{{ statusData.total_vaccinated | number }}</div>
-        <div class="label">Resolved</div>
-      </div>
-      <div class="status-item">
-        <div class="value">{{ statusData.daily_doses | number }}</div>
-        <div class="label">Deaths</div>
-      </div>
+  <ng-container *ngIf="vm$ | async as vm">
+    <app-state-panel
+      *ngIf="vm.state.status === 'loading' || vm.state.status === 'idle'"
+      kind="loading"
+    ></app-state-panel>
+
+    <app-state-panel
+      *ngIf="vm.state.status === 'error'"
+      kind="error"
+      title="Ontario cases unavailable"
+      [message]="vm.state.error || 'Please try again.'"
+      (retry)="retry()"
+    ></app-state-panel>
+
+    <div class="kpi-grid" *ngIf="vm.state.status === 'ready' && vm.latest">
+      <app-kpi-tile
+        label="Total cases"
+        [value]="vm.latest.totalCases"
+        [delta]="delta(vm.latest.totalCases, vm.previous?.totalCases ?? null)"
+        icon="people-outline"
+      ></app-kpi-tile>
+      <app-kpi-tile
+        label="Resolved"
+        [value]="vm.latest.resolved"
+        [delta]="delta(vm.latest.resolved, vm.previous?.resolved ?? null)"
+        icon="checkmark-circle-outline"
+        tone="success"
+      ></app-kpi-tile>
+      <app-kpi-tile
+        label="Deaths"
+        [value]="vm.deaths"
+        [delta]="delta(vm.deaths, vm.previousDeaths)"
+        icon="heart-dislike-outline"
+        tone="danger"
+      ></app-kpi-tile>
+      <app-kpi-tile
+        label="Active"
+        [value]="vm.latest.activeCases"
+        [delta]="delta(vm.latest.activeCases, vm.previous?.activeCases ?? null)"
+        icon="pulse-outline"
+        tone="warning"
+      ></app-kpi-tile>
+      <app-kpi-tile
+        label="Hospitalized"
+        [value]="vm.latest.hospitalized"
+        [delta]="delta(vm.latest.hospitalized, vm.previous?.hospitalized ?? null)"
+        icon="medkit-outline"
+        tone="warning"
+      ></app-kpi-tile>
+      <app-kpi-tile
+        label="ICU"
+        [value]="vm.latest.icu"
+        [delta]="delta(vm.latest.icu, vm.previous?.icu ?? null)"
+        icon="fitness-outline"
+        tone="warning"
+      ></app-kpi-tile>
+      <app-kpi-tile
+        label="Ventilators"
+        [value]="vm.latest.icuVentilator"
+        [delta]="delta(vm.latest.icuVentilator, vm.previous?.icuVentilator ?? null)"
+        icon="hardware-chip-outline"
+        tone="warning"
+      ></app-kpi-tile>
     </div>
-    <div class="source-info">
-      <p>Source: https://covid-19.ontario.ca</p>
-      <p>Last Updated: {{ latestDate | date : "MMM d, yyyy, h:mm:ss a" }}</p>
-    </div>
-    } @else {
-    <ion-text color="medium">
-      <p>Loading status data...</p>
-    </ion-text>
-    }
-  </ion-card-content>
-</ion-card>
+  </ng-container>
+</section>

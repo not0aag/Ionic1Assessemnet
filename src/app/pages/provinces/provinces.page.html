@@ -1,0 +1,83 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Provinces</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        class="touch-target"
+        (click)="toggleView()"
+        [attr.aria-label]="view === 'list' ? 'Show grid view' : 'Show list view'"
+      >
+        <ion-icon [name]="view === 'list' ? 'grid-outline' : 'list-outline'"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      [ngModel]="query"
+      (ngModelChange)="onQuery($event)"
+      placeholder="Search provinces"
+      aria-label="Search provinces"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main id="main" class="app-shell">
+    <div class="toolbar-row">
+      <ion-segment [value]="sort" (ionChange)="onSortChange($event)">
+        <ion-segment-button value="cases"><ion-label>Cases</ion-label></ion-segment-button>
+        <ion-segment-button value="rate"><ion-label>Rate</ion-label></ion-segment-button>
+        <ion-segment-button value="name"><ion-label>Name</ion-label></ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <ng-container *ngIf="vm$ | async as vm">
+      <app-state-panel
+        *ngIf="vm.state.status === 'loading' || vm.state.status === 'idle'"
+        kind="loading"
+      ></app-state-panel>
+      <app-state-panel
+        *ngIf="vm.state.status === 'error'"
+        kind="error"
+        title="Province data unavailable"
+        [message]="vm.state.error || 'Please try again.'"
+        (retry)="retry()"
+      ></app-state-panel>
+      <app-state-panel
+        *ngIf="vm.state.status === 'ready' && vm.rows.length === 0"
+        kind="empty"
+        title="No matching provinces"
+        message="Try a different search term."
+      ></app-state-panel>
+
+      <div
+        class="province-list"
+        [class.grid]="vm.view === 'grid'"
+        *ngIf="vm.rows.length"
+      >
+        <a
+          class="province-card"
+          *ngFor="let row of vm.rows; trackBy: trackProvince"
+          [routerLink]="['/province', row.pruid]"
+        >
+          <div class="province-card__top">
+            <h2>{{ row.prname }}</h2>
+            <ion-button
+              fill="clear"
+              class="touch-target"
+              (click)="toggleFavourite(row.pruid, $event)"
+              [attr.aria-label]="(vm.prefs.favourites.includes(row.pruid) ? 'Remove ' : 'Add ') + row.prname + ' favourite'"
+            >
+              <ion-icon
+                [name]="vm.prefs.favourites.includes(row.pruid) ? 'star' : 'star-outline'"
+              ></ion-icon>
+            </ion-button>
+          </div>
+          <p>Cases {{ formatNumber(row.totalCases) }}</p>
+          <p>Deaths {{ formatNumber(row.totalDeaths) }}</p>
+          <p>7-day rate {{ formatRate(row.caseRateLast7) }}</p>
+        </a>
+      </div>
+    </ng-container>
+  </main>
+</ion-content>
